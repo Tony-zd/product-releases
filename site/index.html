@@ -108,7 +108,7 @@
     background:var(--card);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
     cursor:pointer;color:var(--ink);display:grid;place-items:center;transition:transform .2s,box-shadow .2s}
   .theme-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
-  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 30px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 28px}
   .legend span{display:inline-flex;align-items:center;gap:7px;background:var(--card);
     backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
     border:1px solid var(--border);border-radius:999px;padding:7px 15px;font-size:13px;color:var(--muted)}
@@ -123,7 +123,7 @@
     border:1px solid var(--border);border-radius:24px;padding:var(--pad);
     box-shadow:var(--shadow);transition:box-shadow .25s
   }
-  .head{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+  .head{display:flex;gap:16px;align-items:center;margin-bottom:6px}
   .logo{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;flex:none;
     box-shadow:0 8px 20px rgba(37,99,235,.28)}
   .logo svg{width:30px;height:30px;color:#fff}
@@ -135,11 +135,11 @@
   .subline{font-size:13px;color:var(--faint);margin-top:5px}
   .subline a{color:var(--faint);text-decoration:none;border-bottom:1px dashed transparent}
   .subline a:hover{color:var(--primary)}
-  .desc{font-size:14.5px;color:var(--muted);line-height:1.75;margin:10px 0 18px}
+  .desc{font-size:14.5px;color:var(--muted);line-height:1.75;margin:8px 0 16px;max-width:820px}
 
   /* 平台 tab：玻璃分段控件 */
   .tabs{display:inline-flex;gap:4px;background:var(--chip);border:1px solid var(--border);
-    border-radius:14px;padding:4px;margin-bottom:20px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+    border-radius:14px;padding:4px;margin-bottom:18px;max-width:100%;overflow-x:auto;scrollbar-width:none}
   .tabs::-webkit-scrollbar{display:none}
   .tab{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;font-size:14px;font-weight:600;
     color:var(--muted);cursor:pointer;border:none;background:none;border-radius:10px;flex:none;
@@ -148,9 +148,12 @@
   .tab.on{background:var(--card-solid);color:var(--primary);box-shadow:0 2px 10px rgba(30,41,59,.12)}
   .tab:not(.on):hover{color:var(--ink)}
 
-  /* 推荐资产：大按钮组 */
-  .cta{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:13px 20px;
+  /* 平台区：默认单列；宽屏大产品卡内「下载 | 信息」双栏 */
+  .platform{min-width:0}
+
+  /* 下载区：主按钮自然宽度，不拉伸 */
+  .cta{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:13px 22px;
     border-radius:14px;text-decoration:none;font-weight:600;font-size:15px;
     transition:transform .18s,box-shadow .18s,background .18s}
   .btn svg{width:18px;height:18px}
@@ -165,8 +168,8 @@
   .btn:active{transform:scale(.985)}
   .btn .src{font-size:11.5px;font-weight:500;opacity:.8;white-space:nowrap}
 
-  /* 资产表 */
-  .assets{border:1px solid var(--edge);border-radius:16px;overflow:hidden;margin-bottom:16px;
+  /* 资产表（仅多资产时渲染） */
+  .assets{border:1px solid var(--edge);border-radius:16px;overflow:hidden;margin-bottom:14px;
     background:var(--card-solid)}
   .assets .row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--edge);flex-wrap:wrap}
   .assets .row:first-child{border-top:none}
@@ -180,17 +183,20 @@
   .mini.gt{background:var(--chip);color:var(--primary)}
   .mini.gh{background:transparent;color:var(--muted);border:1px solid var(--edge)}
 
-  /* 校验信息 */
-  .meta{margin-top:4px;padding-top:16px;border-top:1px dashed var(--edge);font-size:12.5px;color:var(--muted);line-height:2}
-  .meta .hrow{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
-  .meta .k{flex:none;color:var(--faint)}
-  .meta code{font-size:11.5px;background:var(--chip);padding:2px 7px;border-radius:6px;overflow-wrap:anywhere;color:var(--ink)}
+  /* 信息区：元信息两列网格 + 校验折叠 + Release 链接 */
+  .info{margin-top:4px;min-width:0}
+  .meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 26px;
+    padding-top:14px;border-top:1px dashed var(--edge);font-size:12.5px;color:var(--muted)}
+  .meta .hrow{display:flex;align-items:center;gap:8px;min-width:0}
+  .meta .k{flex:none;color:var(--faint);white-space:nowrap}
+  .meta code{font-size:11.5px;background:var(--chip);padding:2px 7px;border-radius:6px;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
   .copy{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--edge);background:var(--card-solid);
     color:var(--faint);border-radius:7px;font-size:11px;padding:3px 9px;cursor:pointer;flex:none;
     transition:color .15s,border-color .15s}
   .copy:hover{color:var(--primary);border-color:var(--ring)}
   .copy svg{width:11px;height:11px}
-  details.ver{margin-top:12px}
+  details.ver{grid-column:1/-1;margin-top:8px}
   details.ver summary{cursor:pointer;font-size:13px;color:var(--muted);user-select:none;list-style:none;
     display:inline-flex;align-items:center;gap:6px}
   details.ver summary::-webkit-details-marker{display:none}
@@ -198,7 +204,7 @@
   details.ver[open] summary svg{transform:rotate(90deg)}
   details.ver summary b{color:var(--ink);font-weight:600}
   details.ver .vbody{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.9}
-  .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--edge)}
   .links a{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);text-decoration:none;
     padding:6px 12px;border-radius:9px;border:1px solid transparent;transition:color .15s,background .15s}
   .links a svg{width:13px;height:13px}
@@ -227,13 +233,19 @@
 
   /* ============ 断点 ============ */
   @media(min-width:760px){
-    .cta{flex-direction:row}
-    .cta .btn{flex:1}
+    .cta{flex-direction:row;flex-wrap:wrap;align-items:center}
+    .btn{flex:0 0 auto}
+    .btn.primary{min-width:250px}
   }
   @media(min-width:980px){
     .grid{grid-template-columns:1fr 1fr;gap:26px}
     .app.cw{grid-column:1/-1}
     :root{--pad:30px}
+    /* 大产品通栏卡：平台内容「下载 | 信息」双栏，填满横向空间 */
+    .app.cw .platform{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:6px 36px;align-items:start}
+    .app.cw .info{border-left:1px dashed var(--edge);padding-left:36px;margin-top:0}
+    .app.cw .info .meta{border-top:none;padding-top:0}
+    .app.cw .info .links{border-top:none;padding-top:0;margin-top:16px}
   }
   @media(max-width:560px){
     body{padding:32px 16px 44px}
@@ -243,9 +255,10 @@
     .logo svg{width:25px;height:25px}
     .name{font-size:18px}
     .btn{font-size:14px;padding:12px 14px}
-    .legend{gap:7px;margin-bottom:24px}
+    .legend{gap:7px;margin-bottom:22px}
     .legend span{padding:6px 12px;font-size:12px}
     .tab{padding:8px 14px;font-size:13px}
+    .meta{grid-template-columns:1fr}
   }
   /* 动效降级 */
   @media (prefers-reduced-motion: reduce){
@@ -381,6 +394,8 @@ const PRODUCTS = [
 /* ============ 渲染（说明栏为静态节点，产品卡插在其前） ============ */
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function copyBtn(v){return `<button class="copy" data-copy="${esc(v)}" aria-label="复制">${ICON.copy}复制</button>`}
+/* 长哈希截断显示：复制按钮拿的是全值 */
+function fmtVal(v){return v.length>24 ? v.slice(0,10)+"…"+v.slice(-8) : v}
 
 document.getElementById("grid").insertAdjacentHTML("afterbegin", PRODUCTS.map(p=>`
   <section class="app ${p.cls}">
@@ -396,27 +411,32 @@ document.getElementById("grid").insertAdjacentHTML("afterbegin", PRODUCTS.map(p=
       `<button class="tab${i===0?" on":""}" role="tab" aria-selected="${i===0}" data-tab="${p.id}-${pl.key}">${pl.ticon}${esc(pl.label)}</button>`).join("")}</div>`:""}
     ${p.platforms.map((pl,i)=>`
       <div class="platform" data-id="${p.id}-${pl.key}" ${i>0?'hidden style="display:none"':""}>
-        <div class="cta">
-          <a class="btn primary" href="${esc(pl.assets[0].gitee)}" download="${esc(pl.cta.file)}">
-            ${ICON.download}${esc(pl.cta.label)}<span class="src">Gitee 主源</span></a>
-          <a class="btn secondary" href="${esc(pl.assets[0].github)}" ${pl.assets[0].page?'rel="noopener"':`download="${esc(pl.cta.file)}"`}>
-            备用下载<span class="src">GitHub Release</span></a>
+        <div class="dl">
+          <div class="cta">
+            <a class="btn primary" href="${esc(pl.assets[0].gitee)}" download="${esc(pl.cta.file)}">
+              ${ICON.download}${esc(pl.cta.label)}<span class="src">Gitee 主源</span></a>
+            <a class="btn secondary" href="${esc(pl.assets[0].github)}" ${pl.assets[0].page?'rel="noopener"':`download="${esc(pl.cta.file)}"`}>
+              备用下载<span class="src">GitHub Release</span></a>
+          </div>
+          ${pl.assets.length>1?`
+          <div class="assets">
+            ${pl.assets.map(a=>`
+              <div class="row">
+                <span class="fname">${esc(a.file)}</span>
+                <span class="fsize">${esc(a.size)}</span>
+                <a class="mini gt" href="${esc(a.gitee)}" download>${ICON.download}主源</a>
+                <a class="mini gh" href="${esc(a.github)}" ${a.page?'rel="noopener"':"download"}>${ICON.download}备用</a>
+              </div>`).join("")}
+          </div>`:""}
         </div>
-        <div class="assets">
-          ${pl.assets.map(a=>`
-            <div class="row">
-              <span class="fname">${esc(a.file)}</span>
-              <span class="fsize">${esc(a.size)}</span>
-              <a class="mini gt" href="${esc(a.gitee)}" download>${ICON.download}主源</a>
-              <a class="mini gh" href="${esc(a.github)}" ${a.page?'rel="noopener"':"download"}>${ICON.download}备用</a>
-            </div>`).join("")}
+        <div class="info">
+          <div class="meta">
+            ${Object.entries(pl.meta).map(([k,v])=>`
+              <div class="hrow" title="${esc(v)}"><span class="k">${esc(k)}</span><code>${esc(fmtVal(v))}</code>${copyBtn(v)}</div>`).join("")}
+            ${pl.verify?`<details class="ver"><summary>${ICON.chev}<b>校验与说明</b></summary><div class="vbody">${esc(pl.verify)}</div></details>`:""}
+          </div>
+          <div class="links">${pl.release.map(([t,u])=>`<a href="${esc(u)}">${ICON.ext}${esc(t)}</a>`).join("")}</div>
         </div>
-        <div class="meta">
-          ${Object.entries(pl.meta).map(([k,v])=>`
-            <div class="hrow"><span class="k">${esc(k)}：</span><code>${esc(v)}</code>${copyBtn(v)}</div>`).join("")}
-          ${pl.verify?`<details class="ver"><summary>${ICON.chev}<b>校验与说明</b></summary><div class="vbody">${esc(pl.verify)}</div></details>`:""}
-        </div>
-        <div class="links">${pl.release.map(([t,u])=>`<a href="${esc(u)}">${ICON.ext}${esc(t)}</a>`).join("")}</div>
       </div>`).join("")}
   </section>`).join(""));
 
