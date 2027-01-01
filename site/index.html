@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="自研工具统一发布下载入口：信息卡包 CardWallet（Android / Windows）、ReadKeep（Android）。Gitee 主源 + GitHub 备用双源下载，附 MD5 / SHA-256 校验。">
+<meta name="theme-color" content="#f4f1ea">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>产品发布下载</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='%23fff' font-family='serif' font-weight='700'%3E发%3C/text%3E%3C/svg%3E">
+<style>
+  /* ============ 设计令牌（浅色：延续现有米色纸质风） ============ */
+  :root{
+    --bg:#f4f1ea;--card:#fffdf8;--ink:#2f2a22;--muted:#7d7466;--line:#e7e0d2;
+    --chip:#f1ece1;
+    --accent:#4f46e5;--accent-soft:#eef2ff;
+    --ok:#059669;--ok-soft:#ecfdf5;
+    --shadow:0 14px 36px rgba(58,50,38,.06);
+    --pad:24px;
+  }
+  /* 深色主题：跟随系统 + 手动切换（手动值优先） */
+  [data-theme="dark"]{
+    --bg:#171412;--card:#201c19;--ink:#ece5d8;--muted:#a3988a;--line:#332c25;
+    --chip:#2a241f;--accent:#818cf8;--accent-soft:#26264a;
+    --ok:#34d399;--ok-soft:#14301f;--shadow:0 14px 36px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme:dark){ html:not([data-theme="light"]){
+    --bg:#171412;--card:#201c19;--ink:#ece5d8;--muted:#a3988a;--line:#332c25;
+    --chip:#2a241f;--accent:#818cf8;--accent-soft:#26264a;
+    --ok:#34d399;--ok-soft:#14301f;--shadow:0 14px 36px rgba(0,0,0,.35);
+  }}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -10%,var(--card) 0%,transparent 60%),
+      radial-gradient(800px 500px at 100% 0%,var(--line) 0%,transparent 55%),
+      var(--bg);
+    color:var(--ink);padding:36px 18px 48px;transition:background .25s,color .25s;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+
+  /* ============ 顶栏 ============ */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+  .top h1{font-size:clamp(24px,4.2vw,30px);letter-spacing:.02em;margin:0 0 8px}
+  .top .sub{color:var(--muted);font-size:clamp(12.5px,1.6vw,14px);line-height:1.7}
+  .theme-btn{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card);cursor:pointer;font-size:17px;color:var(--ink)}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 26px}
+  .legend span{background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:5px 13px;font-size:12px;color:var(--muted)}
+  .legend b{color:var(--ink);font-weight:600}
+
+  /* ============ 栅格：手机单列；≥900px 两栏（大产品通栏，小产品 + 说明栏并排） ============ */
+  .grid{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
+  .grid>*{min-width:0}
+  .app{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:var(--pad);
+    box-shadow:var(--shadow)}
+  .head{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+  .logo{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;flex:none;
+    font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:26px;font-weight:700;color:#fff}
+  .cw .logo{background:linear-gradient(135deg,#6366f1,#8b5cf6)}
+  .rk .logo{background:linear-gradient(135deg,#a8875a,#6f5633)}
+  .name{font-size:19px;font-weight:700;line-height:1.3}
+  .name .tag{display:inline-block;background:var(--ok-soft);color:var(--ok);font-size:11px;
+    padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px;font-weight:600;white-space:nowrap}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .sub code{word-break:break-all}
+  .desc{font-size:13.5px;color:var(--muted);line-height:1.75;margin:10px 0 16px}
+
+  /* 平台 tab（多端产品才显示） */
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:16px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:10px 16px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;
+    border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-1px;flex:none}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+  /* 推荐资产：大按钮组（≥900px 并排成一行） */
+  .cta{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:12px 16px;
+    border-radius:11px;text-decoration:none;font-weight:600;font-size:14px;transition:transform .12s,opacity .12s}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:#4f46e5;color:#fff}
+  .rk .btn.primary{background:#8a6a3e}
+  html[data-theme="dark"] .btn.primary{background:#6366f1}
+  html[data-theme="dark"] .rk .btn.primary{background:#9a7a4c}
+  .btn.secondary{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+  .btn .src{font-size:11px;font-weight:400;opacity:.75;white-space:nowrap}
+
+  /* 资产表：全部可下载文件 × 双源 */
+  .assets{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+  .assets .row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .assets .row:first-child{border-top:none}
+  .assets .fname{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    flex:1 1 200px;overflow-wrap:anywhere}
+  .assets .fsize{font-size:11px;color:var(--muted);flex:none}
+  .mini{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:8px;font-size:12px;
+    font-weight:600;text-decoration:none;flex:none}
+  .mini.gt{background:var(--accent-soft);color:var(--accent)}
+  .mini.gh{background:var(--chip);color:var(--muted);border:1px solid var(--line)}
+
+  /* 校验信息 */
+  .meta{margin-top:4px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.9}
+  .meta .hrow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .meta code{font-size:10.5px;background:var(--chip);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+  .copy{border:1px solid var(--line);background:var(--chip);color:var(--muted);border-radius:6px;
+    font-size:10px;padding:3px 8px;cursor:pointer;flex:none}
+  details.ver{margin-top:10px}
+  details.ver summary{cursor:pointer;font-size:12px;color:var(--muted);user-select:none}
+  details.ver summary b{color:var(--ink)}
+  .links{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .links a{font-size:12.5px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+  .links a:hover{color:var(--accent)}
+
+  /* 说明栏（PC 与小产品卡并排；手机堆叠） */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:var(--pad);
+    box-shadow:var(--shadow);font-size:12px;color:var(--muted);line-height:1.8}
+  .panel h2{font-size:14px;color:var(--ink);margin:0 0 10px}
+  .panel p{margin:0 0 10px}
+  .panel b{color:var(--ink)}
+  .panel code{font-size:10.5px;background:var(--chip);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+  .panel ul{margin:0;padding-left:18px}
+  .panel li{margin-bottom:6px}
+
+  footer{text-align:center;color:var(--muted);font-size:11.5px;margin-top:22px;line-height:1.8}
+  footer a{color:inherit}
+
+  /* ============ 断点 ============ */
+  /* 平板及以上：产品卡内 CTA 并排 */
+  @media(min-width:720px){
+    .cta{flex-direction:row}
+    .cta .btn{flex:1}
+  }
+  /* PC 宽屏：两栏栅格；CardWallet 通栏，ReadKeep 与说明栏并排 */
+  @media(min-width:960px){
+    .grid{grid-template-columns:1fr 1fr;gap:24px}
+    .app.cw{grid-column:1/-1}
+    :root{--pad:28px}
+  }
+  /* 手机：收紧留白与字号，保证触控目标 */
+  @media(max-width:560px){
+    body{padding:24px 14px 36px}
+    :root{--pad:18px}
+    .head{gap:11px}
+    .logo{width:48px;height:48px;border-radius:13px;font-size:22px}
+    .name{font-size:17px}
+    .btn{font-size:13.5px;padding:11px 12px}
+    .legend{gap:6px;margin-bottom:20px}
+    .legend span{padding:4px 10px;font-size:11px}
+    .tab{padding:9px 12px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>产品发布下载</h1>
+      <div class="sub">自研工具统一发布入口 · 本地优先 · 不上传你的数据<br>
+      每个产品的版本仍在各自仓库 Release 管理，本页只做汇总下载导航</div>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="切换深浅色">◐</button>
+  </div>
+
+  <div class="legend">
+    <span><b>主源 Gitee</b> · 国内直连快</span>
+    <span><b>备用 GitHub</b> · 主源不可用时用</span>
+    <span><b>校验</b> · 下载后建议核对 MD5 / SHA-256</span>
+  </div>
+
+  <div class="grid" id="grid">
+    <aside class="panel">
+      <h2>安装与校验说明</h2>
+      <p><b>Android：</b>安装时需允许「安装未知应用」；浏览器提示风险或无法下载时，请换备用链接，或打开 Release 页面手动下载。</p>
+      <p><b>签名：</b>CardWallet 签名证书 SHA-256 <code>25191dce…8ab313</code>，自 v3.36.0 起未变，可直接覆盖安装；核对指纹可用 <code>apksigner verify --print-certs</code>。</p>
+      <p><b>桌面端：</b>未做代码签名，首次运行可能触发 SmartScreen，点「更多信息 → 仍要运行」；安装包与便携版功能一致，与手机端读写同一份加密备份。</p>
+      <ul>
+        <li>所有版本由各产品仓库 Release 分发，本页不存放安装包</li>
+        <li>下载后建议核对页面所列 MD5 / SHA-256（可一键复制）</li>
+        <li>新增产品或版本：编辑仓库内 <code>site/index.html</code> 的 PRODUCTS 配置</li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer>
+    每个产品独立仓库独立版本号 · 本页由 <a href="https://github.com/Tony-zd/product-releases">product-releases</a> 托管（GitHub Pages）<br>
+    CardWallet 自研部分 MIT · ReadKeep 自研部分 MIT（fork 自 Karakeep AGPL-3.0）
+  </footer>
+</div>
+
+<script>
+/* ============ 数据配置：新增产品/发新版 = 只改这个数组 ============ */
+const PRODUCTS = [
+  {
+    id:"cardwallet", cls:"cw", logo:"帖", name:"信息卡包 CardWallet",
+    tag:"最新", updated:"2027-01-01",
+    desc:"常用信息加密管理 · 一秒取用 · 指纹解锁 · 桌面小组件 · Web/桌面/手机同一份加密备份",
+    repo:{gitee:"zhongda-st/card-wallet", github:"Tony-zd/CardWallet"},
+    platforms:[
+      {
+        key:"android", label:"Android APK",
+        cta:{label:"立即下载 APK · 14.4 MB", file:"cardwallet-v5.12.1.apk"},
+        assets:[
+          {file:"cardwallet-latest.apk", size:"14.4 MB",
+           gitee:"https://gitee.com/zhongda-st/card-wallet/releases/download/v5.12.1/cardwallet-latest.apk",
+           github:"https://github.com/Tony-zd/CardWallet/releases/download/v5.12.1/cardwallet-latest.apk"},
+        ],
+        meta:{包名:"com.cardwallet.app", 系统要求:"Android 6.0+",
+          MD5:"da025d9e67995d215f2db27e43173a2a",
+          "SHA-256":"fe1ea4d9812ddfb17561c0fce6cda5baa6ba213b8bb531f8b8fec8e4c62f08d3"},
+        verify:"签名证书 SHA-256：25191dcecd1427068520179af5ca201486f747fbc9f5d8c2a7962ab9798ab313（自 v3.36.0 起未变，可直接覆盖安装）",
+        release:[
+          ["Gitee Release 页","https://gitee.com/zhongda-st/card-wallet/releases/tag/v5.12.1"],
+          ["GitHub Release 页","https://github.com/Tony-zd/CardWallet/releases/tag/v5.12.1"],
+        ]
+      },
+      {
+        key:"desktop", label:"Windows 桌面端",
+        cta:{label:"下载安装包 · 1.36 MB", file:"cardwallet-desktop-setup-v1.1.0.exe"},
+        assets:[
+          {file:"cardwallet-desktop-setup-v1.1.0.exe", size:"1.36 MB",
+           gitee:"https://gitee.com/zhongda-st/card-wallet/releases/download/desktop-v1.1.0/cardwallet-desktop-setup-v1.1.0.exe",
+           github:"https://github.com/Tony-zd/CardWallet/releases/download/desktop-v1.1.0/cardwallet-desktop-setup-v1.1.0.exe"},
+          {file:"cardwallet-desktop-v1.1.0.exe（便携版，免安装）", size:"3.76 MB",
+           gitee:"https://gitee.com/zhongda-st/card-wallet/releases/download/desktop-v1.1.0/cardwallet-desktop-v1.1.0.exe",
+           github:"https://github.com/Tony-zd/CardWallet/releases/download/desktop-v1.1.0/cardwallet-desktop-v1.1.0.exe"},
+        ],
+        meta:{系统要求:"Windows 10/11 x64 · 需 WebView2 Runtime",
+          "安装包 MD5":"423ad7fd416574bc0ab2b7cf6cf00979",
+          "安装包 SHA-256":"0b6c971198760c47cf24dfff4fb1b841f8f0f7f8caa77457347504e6094cb0ea",
+          "便携版 MD5":"eedb89dbc713a866c62cff6305e28510"},
+        verify:"未做代码签名：首次运行可能触发 SmartScreen，请点「更多信息 → 仍要运行」。关闭窗口默认最小化到托盘，退出请用托盘菜单。",
+        release:[
+          ["Gitee Release 页","https://gitee.com/zhongda-st/card-wallet/releases/tag/desktop-v1.1.0"],
+          ["GitHub Release 页","https://github.com/Tony-zd/CardWallet/releases/tag/desktop-v1.1.0"],
+        ]
+      }
+    ]
+  },
+  {
+    id:"readkeep", cls:"rk", logo:"读", name:"ReadKeep",
+    tag:"正式版", updated:"2027-01-01",
+    desc:"离线长文书柜 · 微信读书式满屏分页 · 高亮批注 · 本地解析服务",
+    repo:{gitee:"zhongda-st/readkeep", github:"Tony-zd/ReadKeep"},
+    platforms:[
+      {
+        key:"android", label:"Android APK",
+        cta:{label:"立即下载 APK · 22.7 MB", file:"readkeep-v1.0.19.apk"},
+        assets:[
+          {file:"readkeep-latest.apk", size:"22.7 MB",
+           gitee:"https://gitee.com/zhongda-st/readkeep/releases/download/v1.0.19/readkeep-latest.apk",
+           github:"https://github.com/Tony-zd/ReadKeep/releases", page:true},
+        ],
+        meta:{包名:"com.readkeep.app", 系统要求:"Android 6.0+",
+          MD5:"b2fda21bcf264cdff46268de607df2a8"},
+        verify:"",
+        release:[
+          ["Gitee Release 页","https://gitee.com/zhongda-st/readkeep/releases/tag/v1.0.19"],
+          ["GitHub Release 页","https://github.com/Tony-zd/ReadKeep/releases"],
+        ]
+      }
+    ]
+  },
+];
+
+/* ============ 渲染（说明栏为静态节点，产品卡插在其前） ============ */
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function copyBtn(v){return `<button class="copy" data-copy="${esc(v)}">复制</button>`}
+
+document.getElementById("grid").insertAdjacentHTML("afterbegin", PRODUCTS.map(p=>`
+  <section class="app ${p.cls}">
+    <div class="head">
+      <div class="logo">${p.logo}</div>
+      <div>
+        <div class="name">${esc(p.name)} <span class="tag">${esc(p.tag)}</span></div>
+        <div class="sub">更新于 ${p.updated} · 源码：${p.repo.gitee} / ${p.repo.github}</div>
+      </div>
+    </div>
+    <p class="desc">${esc(p.desc)}</p>
+    ${p.platforms.length>1?`<div class="tabs">${p.platforms.map((pl,i)=>
+      `<button class="tab${i===0?" on":""}" data-tab="${p.id}-${pl.key}">${esc(pl.label)}</button>`).join("")}</div>`:""}
+    ${p.platforms.map((pl,i)=>`
+      <div class="platform" data-id="${p.id}-${pl.key}" ${i>0?'hidden style="display:none"':""}>
+        <div class="cta">
+          <a class="btn primary" href="${esc(pl.assets[0].gitee)}" download="${esc(pl.cta.file)}">
+            ⬇ ${esc(pl.cta.label)}<span class="src">Gitee 主源</span></a>
+          <a class="btn secondary" href="${esc(pl.assets[0].github)}" ${pl.assets[0].page?'rel="noopener"':`download="${esc(pl.cta.file)}"`}>
+            备用下载<span class="src">GitHub Release</span></a>
+        </div>
+        <div class="assets">
+          ${pl.assets.map(a=>`
+            <div class="row">
+              <span class="fname">${esc(a.file)}</span>
+              <span class="fsize">${esc(a.size)}</span>
+              <a class="mini gt" href="${esc(a.gitee)}" download>主源</a>
+              <a class="mini gh" href="${esc(a.github)}" ${a.page?'rel="noopener"':"download"}>备用</a>
+            </div>`).join("")}
+        </div>
+        <div class="meta">
+          ${Object.entries(pl.meta).map(([k,v])=>`
+            <div class="hrow"><span>${esc(k)}：</span><code>${esc(v)}</code>${copyBtn(v)}</div>`).join("")}
+          ${pl.verify?`<details class="ver"><summary><b>校验与说明</b></summary><div>${esc(pl.verify)}</div></details>`:""}
+        </div>
+        <div class="links">${pl.release.map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join("")}</div>
+      </div>`).join("")}
+  </section>`).join(""));
+
+/* tab 切换 / 复制 */
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".tab");
+  if(t){
+    const card=t.closest(".app");
+    card.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+    card.querySelectorAll(".platform").forEach(x=>{
+      const on=x.dataset.id===t.dataset.tab;
+      x.hidden=!on; x.style.display=on?"":"none";
+    });
+    return;
+  }
+  const c=e.target.closest(".copy");
+  if(c){navigator.clipboard.writeText(c.dataset.copy);c.textContent="已复制";setTimeout(()=>c.textContent="复制",1200)}
+});
+
+/* 主题（手动切换优先于系统偏好） */
+const root=document.documentElement, btn=document.getElementById("themeBtn");
+btn.onclick=()=>{
+  root.dataset.theme=root.dataset.theme==="dark"?"light":"dark";
+};
+</script>
+</body>
+</html>
